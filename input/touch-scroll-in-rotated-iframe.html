@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Touch scrolling in rotated iframe</title>
+<style>
+  body { font: 16px sans-serif; }
+  .frames { display: flex; gap: 80px; margin: 60px 40px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 80px; font: 16px monospace; }
+  iframe { display: block; width: 320px; height: 240px; border: 1px solid #888; }
+  #rotated iframe { transform: rotate(90deg); }
+</style>
+
+<p>
+  Both iframes contain the same vertically scrollable content. Scroll each of them by touch (drag with a finger).<br>
+  Expected: both scroll along the finger, i.e. the rotated one scrolls when dragging horizontally on screen.
+</p>
+
+<div class="frames">
+  <figure id="plain"><iframe></iframe><figcaption></figcaption></figure>
+  <figure id="rotated"><iframe></iframe><figcaption></figcaption></figure>
+</div>
+
+<script>
+  let rows = '';
+  for (let i = 1; i <= 100; ++i)
+    rows += `<div style="height: 40px; line-height: 40px; padding-left: 8px; background: hsl(${i * 37 % 360}, 70%, 80%)">Row ${i}</div>`;
+
+  for (const figure of document.querySelectorAll('figure')) {
+    const frame = figure.querySelector('iframe');
+    const caption = figure.querySelector('figcaption');
+    frame.addEventListener('load', () => {
+      const scroller = frame.contentDocument.scrollingElement;
+      const update = () => caption.textContent = `${figure.id}: scrollTop ${Math.round(scroller.scrollTop)} / ${scroller.scrollHeight - scroller.clientHeight}`;
+      frame.contentWindow.addEventListener('scroll', update);
+      update();
+    });
+    frame.srcdoc = `<body style="margin: 0; font: 16px sans-serif">${rows}</body>`;
+  }
+</script>
